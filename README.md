@@ -1,5 +1,7 @@
 # Gage ou Vérité
 
+> ⚠️ **Work in Progress** - Ce projet est en cours de développement
+
 Une application React Native Expo élégante pour jouer à Gage ou Vérité.
 
 ## Installation

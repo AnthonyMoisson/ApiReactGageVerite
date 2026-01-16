@@ -106,5 +106,5 @@ export async function flipCard(flipAnimation, callback) {
  */
 export function triggerSelectionHaptic() {
   // Vibration moyenne pour indiquer une sélection
-  Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+  Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
 }

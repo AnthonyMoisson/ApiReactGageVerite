@@ -8,8 +8,9 @@ export default function Footer() {
   return (
     <View style={styles.footer}>
       <Text style={styles.footerText}>
-        Made By DigitalSphere Services{' '}
+        Made with{' '}
         <Text style={styles.heart}>💙</Text>
+        {' '}by DigitalSphere Services
       </Text>
     </View>
   );
@@ -17,20 +18,20 @@ export default function Footer() {
 
 const styles = StyleSheet.create({
   footer: {
-    paddingVertical: 20,
+    paddingVertical: 24,
     alignItems: 'center',
     justifyContent: 'center',
     borderTopWidth: 1,
     borderTopColor: 'rgba(255, 255, 255, 0.1)',
-    backgroundColor: 'rgba(30, 41, 59, 0.3)',
+    backgroundColor: 'rgba(30, 41, 59, 0.4)',
   },
   footerText: {
-    fontSize: 12,
-    color: '#64748B',
-    fontWeight: '400',
-    letterSpacing: 0.3,
+    fontSize: 13,
+    color: '#94A3B8',
+    fontWeight: '500',
+    letterSpacing: 0.5,
   },
   heart: {
-    fontSize: 13,
+    fontSize: 14,
   },
 });

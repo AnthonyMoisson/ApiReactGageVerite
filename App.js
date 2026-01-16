@@ -1,5 +1,5 @@
 /**
- * App.js - Composant principal
+ * App.js - Composant principal avec nouvelle architecture
  */
 import React, { useState } from 'react';
 import { View, StyleSheet, StatusBar } from 'react-native';

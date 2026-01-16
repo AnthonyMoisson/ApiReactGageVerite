@@ -1,5 +1,5 @@
 /**
- * Background.js - Fond moderne
+ * Background.js - Fond moderne avec dégradé simulé
  */
 import React from 'react';
 import { View, StyleSheet } from 'react-native';
@@ -7,6 +7,7 @@ import { View, StyleSheet } from 'react-native';
 export default function Background({ children }) {
   return (
     <View style={styles.container}>
+      <View style={styles.gradientOverlay} />
       {children}
     </View>
   );
@@ -15,6 +16,10 @@ export default function Background({ children }) {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#171A2E',
+    backgroundColor: '#0A0E27',
+  },
+  gradientOverlay: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: 'rgba(48, 43, 99, 0.3)',
   },
 });

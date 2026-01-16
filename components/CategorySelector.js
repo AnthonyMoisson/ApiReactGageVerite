@@ -1,113 +1,112 @@
 /**
- * CategorySelector.js - Sélecteur avec nouvelle disposition
+ * CategorySelector.js - Sélecteur de catégorie avec design moderne
  */
 import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, ScrollView } from 'react-native';
-import { categories } from '../data/cards';
+import { getCategories } from '../data/cards';
 import { triggerSelectionHaptic } from '../utils/animations';
 
 export default function CategorySelector({ onSelectCategory }) {
-  const categoryKeys = Object.keys(categories);
+  const categories = getCategories();
 
   return (
-    <ScrollView 
-      style={styles.scrollView}
-      contentContainerStyle={styles.scrollContent}
-      showsVerticalScrollIndicator={false}
-    >
-      <View style={styles.container}>
+    <View style={styles.container}>
+      <View style={styles.centeredContent}>
         <View style={styles.header}>
-          <Text style={styles.title}>Gage ou Vérité</Text>
+          <Text style={styles.title}>🎲 Gage ou Vérité</Text>
           <Text style={styles.subtitle}>Choisissez votre catégorie</Text>
         </View>
         
         <View style={styles.categoriesContainer}>
-          {categoryKeys.map((key) => {
-            const category = categories[key];
-            
-            return (
-              <TouchableOpacity
-                key={key}
-                style={[
-                  styles.categoryCard,
-                  { borderColor: category.color },
-                ]}
-                onPress={() => {
-                  triggerSelectionHaptic();
-                  onSelectCategory(key);
-                }}
-                activeOpacity={0.8}
-              >
-                <View style={styles.cardContent}>
-                  <View style={styles.emojiContainer}>
-                    <Text style={styles.categoryEmoji}>{category.emoji}</Text>
-                  </View>
-                  <View style={styles.textContainer}>
-                    <Text style={styles.categoryName}>
-                      {category.name}
-                    </Text>
-                    <Text style={styles.categoryDescription}>
-                      {category.description}
-                    </Text>
-                  </View>
-                  <View style={styles.arrowContainer}>
-                    <Text style={styles.arrow}>→</Text>
-                  </View>
+          {categories.map((category) => (
+            <TouchableOpacity
+              key={category.id}
+              style={[
+                styles.categoryCard,
+                { 
+                  borderColor: category.color,
+                  backgroundColor: `${category.color}15`,
+                },
+              ]}
+              onPress={() => {
+                triggerSelectionHaptic();
+                onSelectCategory(category.id);
+              }}
+              activeOpacity={0.8}
+            >
+              <View style={styles.cardContent}>
+                <View style={[styles.emojiContainer, { backgroundColor: category.color }]}>
+                  <Text style={styles.categoryEmoji}>{category.emoji}</Text>
                 </View>
-              </TouchableOpacity>
-            );
-          })}
+                <View style={styles.textContainer}>
+                  <Text style={styles.categoryName}>
+                    {category.name}
+                  </Text>
+                  <Text style={styles.categoryDescription}>
+                    {category.description}
+                  </Text>
+                </View>
+                <View style={[styles.arrowContainer, { backgroundColor: category.color }]}>
+                  <Text style={styles.arrow}>→</Text>
+                </View>
+              </View>
+            </TouchableOpacity>
+          ))}
         </View>
       </View>
-    </ScrollView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  scrollView: {
+  container: {
     flex: 1,
     width: '100%',
   },
-  scrollContent: {
-    flexGrow: 1,
-    paddingTop: 60,
-    paddingBottom: 50,
-  },
-  container: {
+  centeredContent: {
     flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
     width: '100%',
     paddingHorizontal: 20,
   },
   header: {
     alignItems: 'center',
-    marginBottom: 50,
+    marginBottom: 40,
   },
   title: {
-    fontSize: 32,
-    fontWeight: '700',
+    fontSize: 42,
+    fontWeight: '800',
     color: '#FFFFFF',
-    marginBottom: 8,
+    marginBottom: 12,
     textAlign: 'center',
-    letterSpacing: 0,
+    letterSpacing: 1,
+    textShadowColor: 'rgba(0, 0, 0, 0.3)',
+    textShadowOffset: { width: 0, height: 2 },
+    textShadowRadius: 4,
   },
   subtitle: {
-    fontSize: 15,
+    fontSize: 16,
     color: '#94A3B8',
     fontWeight: '400',
     textAlign: 'center',
   },
   categoriesContainer: {
-    flex: 1,
     width: '100%',
+    maxWidth: 500,
   },
   categoryCard: {
     width: '100%',
     backgroundColor: '#1E293B',
-    borderRadius: 16,
+    borderRadius: 20,
     marginBottom: 16,
-    borderWidth: 2.5,
+    borderWidth: 2,
     overflow: 'hidden',
-    flexShrink: 0,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.3,
+    shadowRadius: 8,
+    elevation: 5,
   },
   cardContent: {
     flexDirection: 'row',
@@ -116,45 +115,48 @@ const styles = StyleSheet.create({
     width: '100%',
   },
   emojiContainer: {
-    width: 56,
-    height: 56,
-    borderRadius: 28,
-    backgroundColor: '#0F172A',
+    width: 60,
+    height: 60,
+    borderRadius: 30,
     alignItems: 'center',
     justifyContent: 'center',
-    marginRight: 14,
+    marginRight: 16,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.3,
+    shadowRadius: 4,
+    elevation: 3,
   },
   categoryEmoji: {
-    fontSize: 28,
+    fontSize: 32,
   },
   textContainer: {
     flex: 1,
   },
   categoryName: {
-    fontSize: 17,
+    fontSize: 20,
     fontWeight: '700',
     color: '#FFFFFF',
-    marginBottom: 5,
-    letterSpacing: 0.1,
+    marginBottom: 6,
+    letterSpacing: 0.2,
   },
   categoryDescription: {
-    fontSize: 12,
+    fontSize: 13,
     color: '#94A3B8',
     fontWeight: '400',
-    lineHeight: 16,
+    lineHeight: 18,
   },
   arrowContainer: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
-    backgroundColor: '#0F172A',
+    width: 36,
+    height: 36,
+    borderRadius: 18,
     alignItems: 'center',
     justifyContent: 'center',
-    marginLeft: 10,
+    marginLeft: 12,
   },
   arrow: {
-    fontSize: 18,
+    fontSize: 20,
     color: '#FFFFFF',
-    fontWeight: '600',
+    fontWeight: '700',
   },
 });

@@ -1,73 +1,66 @@
 /**
- * CategoryCardScreen.js - Écran avec division diagonale et nouvelle disposition
+ * CategoryCardScreen.js 
  */
 import React, { useRef, useState } from 'react';
-import { View, StyleSheet, Text, Animated, Dimensions, TouchableOpacity } from 'react-native';
+import { View, StyleSheet, Text, Animated, ScrollView, TouchableOpacity } from 'react-native';
 import Card from './Card';
 import Button from './Button';
-import { categories } from '../data/cards';
+import { getCategoryById } from '../data/cards';
 import { createFlipAnimations, flipCard } from '../utils/animations';
 import { getRandomCard } from '../utils/cards';
-
-const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get('window');
+import { triggerSelectionHaptic } from '../utils/animations';
 
 export default function CategoryCardScreen({
   category,
   onReset,
   onBackToCategory,
 }) {
-  const categoryInfo = categories[category];
+  const categoryInfo = getCategoryById(category);
   
-  const [veriteCard, setVeriteCard] = useState(null);
-  const veriteFlipAnimation = useRef(new Animated.Value(0)).current;
-  const [isFlippingVerite, setIsFlippingVerite] = useState(false);
-  const { frontAnimatedStyle: veriteFrontStyle, backAnimatedStyle: veriteBackStyle } = 
-    createFlipAnimations(veriteFlipAnimation);
-  
-  const [gageCard, setGageCard] = useState(null);
-  const gageFlipAnimation = useRef(new Animated.Value(0)).current;
-  const [isFlippingGage, setIsFlippingGage] = useState(false);
-  const { frontAnimatedStyle: gageFrontStyle, backAnimatedStyle: gageBackStyle } = 
-    createFlipAnimations(gageFlipAnimation);
+  const [selectedType, setSelectedType] = useState(null); // 'gage' ou 'verite'
+  const [currentCard, setCurrentCard] = useState(null);
+  const flipAnimation = useRef(new Animated.Value(0)).current;
+  const [isFlipping, setIsFlipping] = useState(false);
+  const { frontAnimatedStyle, backAnimatedStyle } = createFlipAnimations(flipAnimation);
 
-  const handleFlipVerite = async () => {
-    console.log('handleFlipVerite appelé');
-    if (isFlippingVerite) return;
-    setIsFlippingVerite(true);
-    // Réinitialiser la carte gage si elle existe
-    if (gageCard) {
-      setGageCard(null);
-      gageFlipAnimation.setValue(0);
+  const handleSelectType = (type) => {
+    triggerSelectionHaptic();
+    setSelectedType(type);
+    // Réinitialiser la carte si on change de type
+    if (currentCard) {
+      setCurrentCard(null);
+      flipAnimation.setValue(0);
     }
-    await flipCard(veriteFlipAnimation, () => {
-      const randomCard = getRandomCard('verite', category);
-      console.log('Carte vérité tirée:', randomCard);
-      setVeriteCard(randomCard);
-      setIsFlippingVerite(false);
+  };
+
+  const handleFlipCard = async () => {
+    if (isFlipping || !selectedType) return;
+    
+    setIsFlipping(true);
+    await flipCard(flipAnimation, () => {
+      const randomCard = getRandomCard(selectedType, category);
+      setCurrentCard(randomCard);
+      setIsFlipping(false);
     });
   };
 
-  const handleFlipGage = async () => {
-    console.log('handleFlipGage appelé');
-    if (isFlippingGage) return;
-    setIsFlippingGage(true);
-    // Réinitialiser la carte vérité si elle existe
-    if (veriteCard) {
-      setVeriteCard(null);
-      veriteFlipAnimation.setValue(0);
-    }
-    await flipCard(gageFlipAnimation, () => {
-      const randomCard = getRandomCard('gage', category);
-      console.log('Carte gage tirée:', randomCard);
-      setGageCard(randomCard);
-      setIsFlippingGage(false);
-    });
+  const handleNewCard = () => {
+    setCurrentCard(null);
+    flipAnimation.setValue(0);
   };
 
   return (
     <View style={styles.container}>
-      {/* Header avec badge */}
+      {/* Header avec badge de catégorie - Positionné en haut */}
       <View style={styles.header}>
+        <TouchableOpacity 
+          style={styles.backButton}
+          onPress={onBackToCategory}
+          activeOpacity={0.7}
+        >
+          <Text style={styles.backButtonText}>←</Text>
+        </TouchableOpacity>
+        
         <View style={[styles.categoryBadge, { borderColor: categoryInfo.color }]}>
           <View style={[styles.badgeDot, { backgroundColor: categoryInfo.color }]} />
           <Text style={styles.categoryBadgeText}>
@@ -76,76 +69,106 @@ export default function CategoryCardScreen({
         </View>
       </View>
 
-      {/* Zone principale avec division diagonale */}
-      <View style={styles.mainArea}>
-        {/* Fond diagonal - Bleu en haut gauche pour Vérité */}
-        <View style={styles.veriteBg} />
-        {/* Fond diagonal - Rouge en bas droite pour Gage */}
-        <View style={styles.gageBg} />
-        
-        {/* Zone Vérité - Haut gauche (Bleu) */}
-        <TouchableOpacity 
-          style={styles.veriteSection}
-          onPress={handleFlipVerite}
-          activeOpacity={0.85}
-          disabled={isFlippingVerite}
-        >
-          {!veriteCard && (
-            <Text style={styles.veriteText} numberOfLines={1}>VÉRITÉ</Text>
-          )}
-          {veriteCard && (
-            <View style={styles.veriteCardWrapper}>
+      {/* Contenu centré au milieu de l'écran */}
+      <View style={styles.centeredContent}>
+        {/* Instructions */}
+        {!selectedType && (
+          <View style={styles.instructionsContainer}>
+            <Text style={styles.instructionsTitle}>Choisissez votre type de carte</Text>
+            <Text style={styles.instructionsSubtitle}>
+              Sélectionnez "Gage" ou "Vérité" pour commencer
+            </Text>
+          </View>
+        )}
+
+        {/* Boutons de sélection Gage/Vérité */}
+        {!selectedType && (
+          <View style={styles.typeSelectorContainer}>
+            <TouchableOpacity
+              style={[styles.typeButton, styles.gageButton]}
+              onPress={() => handleSelectType('gage')}
+              activeOpacity={0.8}
+            >
+              <Text style={styles.typeButtonEmoji}>🔥</Text>
+              <Text style={styles.typeButtonTitle}>GAGE</Text>
+              <Text style={styles.typeButtonSubtitle}>Défis et actions</Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              style={[styles.typeButton, styles.veriteButton]}
+              onPress={() => handleSelectType('verite')}
+              activeOpacity={0.8}
+            >
+              <Text style={styles.typeButtonEmoji}>💎</Text>
+              <Text style={styles.typeButtonTitle}>VÉRITÉ</Text>
+              <Text style={styles.typeButtonSubtitle}>Questions sincères</Text>
+            </TouchableOpacity>
+          </View>
+        )}
+
+        {/* Zone de carte */}
+        {selectedType && (
+          <View style={styles.cardSection}>
+            {/* Badge du type sélectionné */}
+            <View style={styles.selectedTypeBadge}>
+              <Text style={styles.selectedTypeText}>
+                {selectedType === 'gage' ? '🔥 GAGE' : '💎 VÉRITÉ'}
+              </Text>
+              <TouchableOpacity
+                style={styles.changeTypeButton}
+                onPress={() => {
+                  handleSelectType(null);
+                  setCurrentCard(null);
+                  flipAnimation.setValue(0);
+                }}
+                activeOpacity={0.7}
+              >
+                <Text style={styles.changeTypeText}>Changer</Text>
+              </TouchableOpacity>
+            </View>
+
+            {/* Conteneur de la carte */}
+            <View style={styles.cardWrapper}>
               <Card
-                type="verite"
+                type={selectedType}
                 category={category}
-                cardText={veriteCard}
-                frontAnimatedStyle={veriteFrontStyle}
-                backAnimatedStyle={veriteBackStyle}
+                cardText={currentCard}
+                frontAnimatedStyle={frontAnimatedStyle}
+                backAnimatedStyle={backAnimatedStyle}
               />
             </View>
-          )}
-        </TouchableOpacity>
 
-        {/* Zone Gage - Bas droite (Rouge) */}
-        <TouchableOpacity 
-          style={styles.gageSection}
-          onPress={handleFlipGage}
-          activeOpacity={0.85}
-          disabled={isFlippingGage}
-        >
-          {!gageCard && (
-            <Text style={styles.gageText} numberOfLines={1}>GAGE</Text>
-          )}
-          {gageCard && (
-            <View style={styles.gageCardWrapper}>
-              <Card
-                type="gage"
-                category={category}
-                cardText={gageCard}
-                frontAnimatedStyle={gageFrontStyle}
-                backAnimatedStyle={gageBackStyle}
-              />
+            {/* Boutons d'action */}
+            <View style={styles.actionsContainer}>
+              {!currentCard ? (
+                <Button
+                  title="✨ Tirer une carte"
+                  variant={selectedType === 'gage' ? 'gage' : 'verite'}
+                  onPress={handleFlipCard}
+                  disabled={isFlipping}
+                  style={styles.actionButton}
+                />
+              ) : (
+                <>
+                  <Button
+                    title="🔄 Nouvelle carte"
+                    variant={selectedType === 'gage' ? 'gage' : 'verite'}
+                    onPress={handleNewCard}
+                    disabled={isFlipping}
+                    style={styles.actionButton}
+                  />
+                  <Button
+                    title="✨ Tirer à nouveau"
+                    variant="primary"
+                    onPress={handleFlipCard}
+                    disabled={isFlipping}
+                    style={[styles.actionButton, styles.secondaryActionButton]}
+                  />
+                </>
+              )}
             </View>
-          )}
-        </TouchableOpacity>
-      </View>
-
-      {/* Navigation en bas */}
-      <View style={styles.navBar}>
-        <TouchableOpacity 
-          style={styles.navButton}
-          onPress={onBackToCategory}
-          activeOpacity={0.7}
-        >
-          <Text style={styles.navButtonText}>← Catégorie</Text>
-        </TouchableOpacity>
-        <TouchableOpacity 
-          style={styles.navButton}
-          onPress={onReset}
-          activeOpacity={0.7}
-        >
-          <Text style={styles.navButtonText}>🏠 Accueil</Text>
-        </TouchableOpacity>
+          </View>
+        )}
       </View>
     </View>
   );
@@ -157,155 +180,176 @@ const styles = StyleSheet.create({
     width: '100%',
   },
   header: {
-    paddingTop: 10,
-    paddingBottom: 20,
-    paddingHorizontal: 20,
+    flexDirection: 'row',
     alignItems: 'center',
-    zIndex: 10,
-    backgroundColor: 'transparent',
+    paddingTop: 70,
+    paddingBottom: 12,
+    paddingHorizontal: 20,
+    justifyContent: 'center',
+    position: 'relative',
+  },
+  centeredContent: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    width: '100%',
+    paddingHorizontal: 20,
+  },
+  // Fleche retour en haut a gauche
+  backButton: {
+    flexDirection: 'row',
+    position: 'absolute',
+    left: 20,
+    marginTop: 60,
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: 'rgba(30, 41, 59, 0.8)',
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.1)',
+  },
+  backButtonText: {
+    fontSize: 24,
+    color: '#FFFFFF',
+    fontWeight: '600',
   },
   categoryBadge: {
     flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: 20,
-    paddingVertical: 10,
-    borderRadius: 20,
-    borderWidth: 1.5,
-    backgroundColor: 'rgba(30, 41, 59, 0.95)',
+    paddingVertical: 12,
+    borderRadius: 24,
+    borderWidth: 2,
+    backgroundColor: 'rgba(30, 41, 59, 0.9)',
     shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.3,
-    shadowRadius: 4,
-    elevation: 5,
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.4,
+    shadowRadius: 8,
+    elevation: 8,
   },
   badgeDot: {
-    width: 8,
-    height: 8,
-    borderRadius: 4,
-    marginRight: 10,
+    width: 10,
+    height: 10,
+    borderRadius: 5,
+    marginRight: 12,
   },
   categoryBadgeText: {
-    fontSize: 15,
-    fontWeight: '600',
+    fontSize: 16,
+    fontWeight: '700',
     color: '#F1F5F9',
-    letterSpacing: 0.4,
+    letterSpacing: 0.5,
   },
-  mainArea: {
-    flex: 1,
+  instructionsContainer: {
+    alignItems: 'center',
+    marginBottom: 40,
     width: '100%',
-    height: SCREEN_HEIGHT * 0.7,
-    position: 'relative',
-    overflow: 'hidden',
   },
-  veriteBg: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    width: SCREEN_WIDTH * 2,
-    height: SCREEN_HEIGHT * 2,
-    backgroundColor: '#3B82F6', // Bleu pour Vérité
-    transform: [
-      { rotate: '-45deg' },
-      { translateX: -SCREEN_WIDTH * 0.5 },
-      { translateY: -SCREEN_HEIGHT * 0.3 },
-    ],
-    zIndex: 0,
-  },
-  gageBg: {
-    position: 'absolute',
-    bottom: 0,
-    right: 0,
-    width: SCREEN_WIDTH * 2,
-    height: SCREEN_HEIGHT * 2,
-    backgroundColor: '#EF4444', // Rouge pour Gage
-    transform: [
-      { rotate: '-45deg' },
-      { translateX: SCREEN_WIDTH * 0.5 },
-      { translateY: SCREEN_HEIGHT * 0.3 },
-    ],
-    zIndex: 0,
-  },
-  veriteSection: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    width: SCREEN_WIDTH * 0.65,
-    height: SCREEN_HEIGHT * 0.5,
-    zIndex: 3,
-    alignItems: 'flex-start',
-    justifyContent: 'flex-start',
-    paddingTop: 50,
-    paddingLeft: 40,
-  },
-  veriteText: {
-    fontSize: 50,
-    fontWeight: '900',
+  instructionsTitle: {
+    fontSize: 24,
+    fontWeight: '700',
     color: '#FFFFFF',
-    letterSpacing: 3,
-    transform: [{ rotate: '-18deg' }],
-    textShadowColor: 'rgba(0, 0, 0, 0.7)',
-    textShadowOffset: { width: 3, height: 3 },
-    textShadowRadius: 5,
-    maxWidth: SCREEN_WIDTH * 0.5,
+    marginBottom: 8,
+    textAlign: 'center',
   },
-  veriteCardWrapper: {
-    width: 280,
-    height: 280,
+  instructionsSubtitle: {
+    fontSize: 15,
+    color: '#94A3B8',
+    textAlign: 'center',
+    lineHeight: 22,
+  },
+  typeSelectorContainer: {
+    width: '100%',
+    maxWidth: 400,
+    gap: 20,
+  },
+  typeButton: {
+    width: '100%',
+    paddingVertical: 32,
+    paddingHorizontal: 24,
+    borderRadius: 24,
     alignItems: 'center',
     justifyContent: 'center',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.4,
+    shadowRadius: 12,
+    elevation: 8,
+    borderWidth: 2,
   },
-  gageSection: {
-    position: 'absolute',
-    bottom: 0,
-    right: 0,
-    width: SCREEN_WIDTH * 0.65,
-    height: SCREEN_HEIGHT * 0.5,
-    zIndex: 3,
-    alignItems: 'flex-end',
-    justifyContent: 'flex-end',
-    paddingBottom: 50,
-    paddingRight: 40,
+  gageButton: {
+    backgroundColor: '#EF4444',
+    borderColor: '#DC2626',
   },
-  gageText: {
-    fontSize: 56,
-    fontWeight: '900',
+  veriteButton: {
+    backgroundColor: '#3B82F6',
+    borderColor: '#2563EB',
+  },
+  typeButtonEmoji: {
+    fontSize: 48,
+    marginBottom: 12,
+  },
+  typeButtonTitle: {
+    fontSize: 28,
+    fontWeight: '800',
     color: '#FFFFFF',
-    letterSpacing: 4,
-    transform: [{ rotate: '-18deg' }],
-    textShadowColor: 'rgba(0, 0, 0, 0.7)',
-    textShadowOffset: { width: 3, height: 3 },
-    textShadowRadius: 5,
+    letterSpacing: 2,
+    marginBottom: 8,
   },
-  gageCardWrapper: {
-    width: 280,
-    height: 280,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  navBar: {
-    flexDirection: 'row',
-    width: '100%',
-    paddingHorizontal: 20,
-    paddingVertical: 16,
-    justifyContent: 'space-between',
-    backgroundColor: 'rgba(30, 41, 59, 0.5)',
-    borderTopWidth: 1,
-    borderTopColor: 'rgba(255, 255, 255, 0.1)',
-  },
-  navButton: {
-    flex: 1,
-    paddingVertical: 12,
-    paddingHorizontal: 16,
-    borderRadius: 12,
-    backgroundColor: '#2D3142',
-    borderWidth: 1,
-    borderColor: '#3D4154',
-    alignItems: 'center',
-    marginHorizontal: 6,
-  },
-  navButtonText: {
-    fontSize: 14,
+  typeButtonSubtitle: {
+    fontSize: 15,
+    color: '#FFFFFF',
+    opacity: 0.9,
     fontWeight: '500',
-    color: '#E5E7EB',
+  },
+  cardSection: {
+    width: '100%',
+    maxWidth: 400,
+    alignItems: 'center',
+  },
+  selectedTypeBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    width: '100%',
+    marginBottom: 24,
+    paddingHorizontal: 16,
+  },
+  selectedTypeText: {
+    fontSize: 20,
+    fontWeight: '700',
+    color: '#FFFFFF',
+    letterSpacing: 1,
+  },
+  changeTypeButton: {
+    paddingHorizontal: 16,
+    paddingVertical: 8,
+    borderRadius: 12,
+    backgroundColor: 'rgba(255, 255, 255, 0.1)',
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.2)',
+  },
+  changeTypeText: {
+    fontSize: 13,
+    fontWeight: '600',
+    color: '#FFFFFF',
+  },
+  cardWrapper: {
+    width: '100%',
+    maxWidth: 380,
+    height: 480,
+    marginBottom: 30,
+  },
+  actionsContainer: {
+    width: '100%',
+    maxWidth: 380,
+    gap: 12,
+  },
+  actionButton: {
+    width: '100%',
+  },
+  secondaryActionButton: {
+    marginTop: 8,
   },
 });

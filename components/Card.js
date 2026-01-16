@@ -1,5 +1,5 @@
 /**
- * Card.js - Cartes modernes
+ * Card.js - Carte moderne avec design épuré
  */
 import React from 'react';
 import { View, Text, Animated, StyleSheet } from 'react-native';
@@ -12,17 +12,17 @@ export default function Card({
   backAnimatedStyle,
 }) {
   const isGage = type === 'gage';
-  const backgroundColor = isGage ? '#1F1F23' : '#1A1F2E';
   const accentColor = isGage ? '#EF4444' : '#3B82F6';
+  const icon = isGage ? '🔥' : '💎';
 
   if (!cardText) {
     return (
       <Animated.View style={[styles.card, styles.cardFront, frontAnimatedStyle]}>
         <View style={styles.cardContent}>
-          <Text style={styles.cardIcon}>
-            {isGage ? '🔥' : '💎'}
-          </Text>
-          <Text style={styles.cardType}>
+          <View style={[styles.iconContainer, { backgroundColor: `${accentColor}20` }]}>
+            <Text style={styles.cardIcon}>{icon}</Text>
+          </View>
+          <Text style={[styles.cardType, { color: accentColor }]}>
             {isGage ? 'GAGE' : 'VÉRITÉ'}
           </Text>
           <Text style={styles.cardInstruction}>
@@ -44,10 +44,10 @@ export default function Card({
         ]}
       >
         <View style={styles.cardContent}>
-          <Text style={styles.cardIcon}>
-            {isGage ? '🔥' : '💎'}
-          </Text>
-          <Text style={styles.cardType}>
+          <View style={[styles.iconContainer, { backgroundColor: `${accentColor}20` }]}>
+            <Text style={styles.cardIcon}>{icon}</Text>
+          </View>
+          <Text style={[styles.cardType, { color: accentColor }]}>
             {isGage ? 'GAGE' : 'VÉRITÉ'}
           </Text>
           <Text style={styles.cardInstruction}>
@@ -60,14 +60,14 @@ export default function Card({
         style={[
           styles.card,
           styles.cardBack,
-          { backgroundColor, borderColor: accentColor },
+          { borderColor: accentColor },
           backAnimatedStyle,
         ]}
       >
         <View style={styles.cardContent}>
           <View style={[styles.badge, { backgroundColor: accentColor }]}>
             <Text style={styles.cardTypeLabel}>
-              {isGage ? '🔥 GAGE' : '💎 VÉRITÉ'}
+              {icon} {isGage ? 'GAGE' : 'VÉRITÉ'}
             </Text>
           </View>
           <Text style={styles.cardText}>{cardText}</Text>
@@ -81,16 +81,16 @@ const styles = StyleSheet.create({
   card: {
     width: '100%',
     height: '100%',
-    borderRadius: 24,
+    borderRadius: 28,
     backgroundColor: '#1E293B',
     alignItems: 'center',
     justifyContent: 'center',
     padding: 32,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 8 },
-    shadowOpacity: 0.3,
-    shadowRadius: 16,
-    elevation: 8,
+    shadowOpacity: 0.4,
+    shadowRadius: 20,
+    elevation: 10,
     backfaceVisibility: 'hidden',
     borderWidth: 2,
   },
@@ -106,42 +106,53 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     width: '100%',
   },
+  iconContainer: {
+    width: 100,
+    height: 100,
+    borderRadius: 50,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 20,
+  },
   cardIcon: {
-    fontSize: 72,
-    marginBottom: 16,
+    fontSize: 56,
   },
   cardType: {
-    fontSize: 26,
+    fontSize: 28,
     fontWeight: '800',
-    color: '#94A3B8',
-    marginBottom: 20,
-    letterSpacing: 2,
+    marginBottom: 24,
+    letterSpacing: 3,
   },
   badge: {
-    paddingHorizontal: 18,
-    paddingVertical: 10,
-    borderRadius: 12,
-    marginBottom: 24,
+    paddingHorizontal: 20,
+    paddingVertical: 12,
+    borderRadius: 16,
+    marginBottom: 28,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.3,
+    shadowRadius: 4,
+    elevation: 3,
   },
   cardTypeLabel: {
-    fontSize: 14,
+    fontSize: 15,
     fontWeight: '700',
     color: '#FFFFFF',
-    letterSpacing: 1,
+    letterSpacing: 1.5,
   },
   cardInstruction: {
     fontSize: 16,
     color: '#64748B',
     textAlign: 'center',
     fontWeight: '400',
-    lineHeight: 22,
-    marginTop: 8,
+    lineHeight: 24,
+    marginTop: 12,
   },
   cardText: {
-    fontSize: 22,
+    fontSize: 24,
     color: '#F1F5F9',
     textAlign: 'center',
-    lineHeight: 32,
+    lineHeight: 36,
     fontWeight: '500',
   },
 });
